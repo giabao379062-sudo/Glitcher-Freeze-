@@ -1,0 +1,299 @@
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "GlitcherFreezeGUI"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+local blur = Instance.new("BlurEffect")
+blur.Size = 0
+blur.Parent = Lighting
+local busy = false
+local freezeDelay = 0.2
+local function shortname(z)
+	z = tostring(z)
+	z = z:gsub("^DFInt","")
+	z = z:gsub("^DFFlag","")
+	z = z:gsub("^FFlag","")
+	z = z:gsub("^FInt","")
+	return z
+end
+
+local function trySetFlag(k,v)
+	if setfflag then
+		pcall(function()
+			setfflag(shortname(k), tostring(v))
+		end)
+		pcall(function()
+			setfflag(k, tostring(v))
+		end)
+	end
+end
+local glitchButton = Instance.new("TextButton")
+glitchButton.Size = UDim2.new(0,115,0,30)
+glitchButton.Position = UDim2.new(0.5,-110,0.8,0)
+glitchButton.BackgroundColor3 = Color3.fromRGB(200,0,0)
+glitchButton.Text = "GlitcherFreeze"
+glitchButton.TextSize = 17
+glitchButton.TextColor3 = Color3.fromRGB(0,0,0)
+glitchButton.Font = Enum.Font.Jura
+glitchButton.BorderSizePixel = 0
+glitchButton.Parent = gui
+glitchButton.Active = true
+glitchButton.Draggable = true
+Instance.new("UICorner", glitchButton).CornerRadius = UDim.new(0,18)
+
+local stroke = Instance.new("UIStroke")
+stroke.Thickness = 5
+stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+stroke.LineJoinMode = Enum.LineJoinMode.Round
+stroke.Color = Color3.new(1,1,1)
+stroke.Parent = glitchButton
+
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255,0,0)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0,0,0)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255,0,0))
+}
+gradient.Parent = stroke
+
+local rotateSpeed = 3
+task.spawn(function()
+	while true do
+		gradient.Rotation += rotateSpeed
+		if gradient.Rotation >= 360 then
+			gradient.Rotation = 0
+		end
+		task.wait(0.02)
+	end
+end)
+local menuButton = Instance.new("TextButton")
+menuButton.Size = UDim2.new(0,50,0,50)
+menuButton.Position = UDim2.new(1,-70,0.5,-25)
+menuButton.BackgroundColor3 = Color3.fromRGB(40,40,40)
+menuButton.Text = "⚙"
+menuButton.TextScaled = true
+menuButton.TextColor3 = Color3.new(1,1,1)
+menuButton.BorderSizePixel = 0
+menuButton.Parent = gui
+menuButton.Active = true
+menuButton.Draggable = true
+Instance.new("UICorner", menuButton).CornerRadius = UDim.new(1,0)
+local configPanel = Instance.new("Frame")
+configPanel.Size = UDim2.new(0,220,0,150)
+configPanel.Position = UDim2.new(1,-240,0.6,-75)
+configPanel.BackgroundColor3 = Color3.fromRGB(0,0,0)
+configPanel.BorderSizePixel = 0
+configPanel.Visible = false
+configPanel.Active = true
+configPanel.Draggable = true
+configPanel.Parent = gui
+Instance.new("UICorner", configPanel).CornerRadius = UDim.new(0,14)
+
+local panelStroke = Instance.new("UIStroke")
+panelStroke.Thickness = 4
+panelStroke.Color = Color3.new(1,1,1)
+panelStroke.Parent = configPanel
+
+local panelGradient = Instance.new("UIGradient")
+panelGradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255,0,0)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0,0,0)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255,0,0))
+}
+panelGradient.Parent = panelStroke
+
+task.spawn(function()
+	while true do
+		panelGradient.Rotation += 3
+		if panelGradient.Rotation >= 360 then
+			panelGradient.Rotation = 0
+		end
+		task.wait(0.02)
+	end
+end)
+
+menuButton.MouseButton1Click:Connect(function()
+	configPanel.Visible = not configPanel.Visible
+end)
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,25)
+title.Position = UDim2.new(0,0,0,6)
+title.BackgroundTransparency = 1
+title.Text = "SETTINGS"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 14
+title.TextColor3 = Color3.new(1,1,1)
+title.Parent = configPanel
+
+local titleGradient = Instance.new("UIGradient")
+titleGradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255,0,0)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0,0,0)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255,0,0))
+}
+titleGradient.Parent = title
+
+task.spawn(function()
+	while true do
+		titleGradient.Offset = Vector2.new(titleGradient.Offset.X - 0.04, 0)
+		if titleGradient.Offset.X <= -1 then
+			titleGradient.Offset = Vector2.new(1,0)
+		end
+		task.wait(0.02)
+	end
+end)
+local sizeLabel = Instance.new("TextLabel")
+sizeLabel.Size = UDim2.new(1,-20,0,18)
+sizeLabel.Position = UDim2.new(0,10,0,35)
+sizeLabel.BackgroundTransparency = 1
+sizeLabel.Text = "Button Size"
+sizeLabel.Font = Enum.Font.Jura
+sizeLabel.TextSize = 12
+sizeLabel.TextColor3 = Color3.new(1,1,1)
+sizeLabel.TextXAlignment = Enum.TextXAlignment.Left
+sizeLabel.Parent = configPanel
+
+local sizeGradient = Instance.new("UIGradient")
+sizeGradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255,0,0)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0,0,0)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255,0,0))
+}
+sizeGradient.Parent = sizeLabel
+
+task.spawn(function()
+	while true do
+		sizeGradient.Offset = Vector2.new(sizeGradient.Offset.X - 0.04, 0)
+		if sizeGradient.Offset.X <= -1 then
+			sizeGradient.Offset = Vector2.new(1,0)
+		end
+		task.wait(0.02)
+	end
+end)
+local sizeBox = Instance.new("TextBox")
+sizeBox.Size = UDim2.new(1,-20,0,26)
+sizeBox.Position = UDim2.new(0,10,0,55)
+sizeBox.BackgroundColor3 = Color3.fromRGB(15,15,15)
+sizeBox.TextColor3 = Color3.fromRGB(255,0,0)
+sizeBox.Font = Enum.Font.Jura
+sizeBox.TextSize = 12
+sizeBox.ClearTextOnFocus = false
+sizeBox.Text = "115"
+sizeBox.Parent = configPanel
+Instance.new("UICorner", sizeBox).CornerRadius = UDim.new(0,10)
+
+sizeBox.FocusLost:Connect(function()
+	local value = tonumber(sizeBox.Text)
+	if value and value > 0 then
+		local height = math.max(15, math.floor(value * 0.26))
+		glitchButton.Size = UDim2.new(0,value,0,height)
+		sizeBox.Text = tostring(value)
+	end
+end)
+local delayLabel = Instance.new("TextLabel")
+delayLabel.Size = UDim2.new(1,-20,0,18)
+delayLabel.Position = UDim2.new(0,10,0,88)
+delayLabel.BackgroundTransparency = 1
+delayLabel.Text = "Freeze Delay (ms)"
+delayLabel.Font = Enum.Font.Jura
+delayLabel.TextSize = 12
+delayLabel.TextColor3 = Color3.new(1,1,1)
+delayLabel.TextXAlignment = Enum.TextXAlignment.Left
+delayLabel.Parent = configPanel
+
+local delayGradient = Instance.new("UIGradient")
+delayGradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255,0,0)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0,0,0)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255,0,0))
+}
+delayGradient.Parent = delayLabel
+
+task.spawn(function()
+	while true do
+		delayGradient.Offset = Vector2.new(delayGradient.Offset.X - 0.04, 0)
+		if delayGradient.Offset.X <= -1 then
+			delayGradient.Offset = Vector2.new(1,0)
+		end
+		task.wait(0.02)
+	end
+end)
+local delayBox = Instance.new("TextBox")
+delayBox.Size = UDim2.new(1,-20,0,26)
+delayBox.Position = UDim2.new(0,10,0,108)
+delayBox.BackgroundColor3 = Color3.fromRGB(15,15,15)
+delayBox.TextColor3 = Color3.fromRGB(255,0,0)
+delayBox.Font = Enum.Font.Jura
+delayBox.TextSize = 12
+delayBox.ClearTextOnFocus = false
+delayBox.Text = "200"
+delayBox.Parent = configPanel
+Instance.new("UICorner", delayBox).CornerRadius = UDim.new(0,10)
+
+delayBox.FocusLost:Connect(function()
+	local value = tonumber(delayBox.Text)
+	if value and value > 0 then
+		if value > 2000 then value = 2000 end
+		freezeDelay = value / 1000
+		delayBox.Text = tostring(value)
+	else
+		delayBox.Text = tostring(math.floor(freezeDelay * 1000))
+	end
+end)
+local busy = false
+
+glitchButton.InputBegan:Connect(function(input)
+if input.UserInputType ~= Enum.UserInputType.Touch
+and input.UserInputType ~= Enum.UserInputType.MouseButton1 then
+return
+end
+
+if busy then return end  
+busy = true  
+  
+local pos = input.Position  
+local touchCircle = Instance.new("Frame")  
+touchCircle.Size = UDim2.new(0,18,0,18)  
+touchCircle.AnchorPoint = Vector2.new(0.5,0.5)  
+touchCircle.Position = UDim2.new(0,pos.X,0,pos.Y)  
+touchCircle.BackgroundColor3 = Color3.fromRGB(45,0,0)  
+touchCircle.BackgroundTransparency = 0.12  
+touchCircle.BorderSizePixel = 0  
+touchCircle.ZIndex = 999  
+touchCircle.Parent = gui  
+  
+Instance.new("UICorner", touchCircle).CornerRadius = UDim.new(1,0)  
+  
+local tween = TweenService:Create(  
+	touchCircle,  
+	TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),  
+	{  
+		Size = UDim2.new(0,70,0,70),  
+		BackgroundTransparency = 1  
+	}  
+)  
+tween:Play()  
+tween.Completed:Connect(function()  
+	touchCircle:Destroy()  
+end)  
+rotateSpeed = 8
+  
+task.delay(1.2, function()  
+	rotateSpeed = 3
+end)  
+trySetFlag("DFIntTaskSchedulerMaxStepsPerFrame","1")        
+trySetFlag("DFFlagTaskSchedulerYieldBetweenSteps","False")        
+trySetFlag("DFIntMaxMissedWorldStepsRemembered","10000")        
+
+blur.Size = 18        
+
+local t = tick() + 0.2        
+while tick() < t do end        
+
+blur.Size = 0        
+busy = false
+
+end)
